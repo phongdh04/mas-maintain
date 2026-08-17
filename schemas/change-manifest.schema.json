@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mas-code-flow.local/schemas/change-manifest.schema.json",
+  "title": "Approved Change Manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["caseId", "approvalStatus", "allowedRepositories", "allowedPaths", "contractPolicy", "refactoringAllowed"],
+  "properties": {
+    "caseId": { "type": "string", "minLength": 1 },
+    "approvalStatus": { "const": "APPROVED" },
+    "allowedRepositories": { "type": "array", "minItems": 1, "items": { "type": "string" }, "uniqueItems": true },
+    "allowedPaths": { "type": "array", "minItems": 1, "items": { "type": "string" }, "uniqueItems": true },
+    "forbiddenPaths": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
+    "contractPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["apiChange", "databaseMigration", "eventChange"],
+      "properties": {
+        "apiChange": { "type": "boolean" },
+        "databaseMigration": { "type": "boolean" },
+        "eventChange": { "type": "boolean" }
+      }
+    },
+    "refactoringAllowed": { "type": "boolean" },
+    "requiredValidation": { "type": "array", "items": { "type": "string" } },
+    "stopOnScopeExpansion": { "const": true }
+  }
+}
+

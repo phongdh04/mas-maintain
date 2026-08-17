@@ -1,0 +1,139 @@
+name: maintenance-case
+version: 0.2.0
+
+defaults:
+  implementation_mode: ANALYSIS_ONLY
+  max_deliberation_rounds: 3
+  stop_on_scope_expansion: true
+
+states:
+  RECEIVED:
+    actor: orchestrator
+    next: EVIDENCE_COLLECTING
+
+  EVIDENCE_COLLECTING:
+    actor: evidence-investigator
+    outputs: [evidence-package]
+    transitions:
+      evidence_sufficient: EVIDENCE_READY
+      evidence_missing: EVIDENCE_BLOCKED
+
+  EVIDENCE_BLOCKED:
+    actor: orchestrator
+    terminal: false
+    resume_at: EVIDENCE_COLLECTING
+
+  EVIDENCE_READY:
+    actor: orchestrator
+    next: CONTEXT_COLLECTING
+
+  CONTEXT_COLLECTING:
+    parallel:
+      - codebase-cartographer
+      - project-knowledge-curator
+    inputs: [evidence-package]
+    outputs: [repository-context-package, project-context-package]
+    gate:
+      actor: orchestrator
+      output: context-readiness-report
+    transitions:
+      context_sufficient: CONTEXT_READY
+      context_missing: CONTEXT_BLOCKED
+
+  CONTEXT_BLOCKED:
+    actor: orchestrator
+    terminal: false
+    resume_at: CONTEXT_COLLECTING
+
+  CONTEXT_READY:
+    actor: orchestrator
+    requires:
+      - evidence-package
+      - repository-context-package
+      - project-context-package
+      - context-readiness-report
+    next: ANALYZING
+
+  ANALYZING:
+    inputs:
+      - evidence-package
+      - repository-context-package
+      - project-context-package
+    parallel:
+      - business-impact
+      - solution-architect
+      - java-maintainer:ANALYSIS_ONLY
+      - vue2-maintainer:ANALYSIS_ONLY
+    next: DELIBERATING
+
+  DELIBERATING:
+    actors: [business-impact, solution-architect]
+    consultants: [java-maintainer, vue2-maintainer]
+    max_rounds: 3
+    outputs: [joint-decision-package, dissent-record]
+    next: SOLUTION_OPTIONS_READY
+
+  SOLUTION_OPTIONS_READY:
+    actor: phase-scope-guardian
+    output: phase-review
+    next: PHASE_REVIEWED
+
+  PHASE_REVIEWED:
+    actor: orchestrator
+    next: AWAITING_HUMAN_APPROVAL
+
+  AWAITING_HUMAN_APPROVAL:
+    actor: human
+    transitions:
+      approve: APPROVED
+      reject: REJECTED
+      defer: DEFERRED
+      request_more_analysis: ANALYZING
+
+  APPROVED:
+    actor: orchestrator
+    requires: [approval-record, change-manifest]
+    grants:
+      java-maintainer: IMPLEMENTATION
+      vue2-maintainer: IMPLEMENTATION
+    next: IMPLEMENTING
+
+  IMPLEMENTING:
+    actors: [java-maintainer, vue2-maintainer]
+    transitions:
+      completed: VERIFYING
+      scope_expanded: SCOPE_CHANGE_REQUESTED
+
+  SCOPE_CHANGE_REQUESTED:
+    actor: orchestrator
+    revokes: [IMPLEMENTATION]
+    next: PHASE_REVIEWED
+
+  VERIFYING:
+    actor: verification
+    transitions:
+      verified: VERIFIED
+      failed: VERIFICATION_FAILED
+
+  VERIFICATION_FAILED:
+    actor: orchestrator
+    next: CONTEXT_COLLECTING
+
+  VERIFIED:
+    actor: customer-communication
+    next: DOCUMENTING
+
+  DOCUMENTING:
+    actors: [customer-communication, verification]
+    transitions:
+      factual_and_readable: COMPLETED
+      factual_error: VERIFIED
+
+  REJECTED:
+    terminal: true
+
+  DEFERRED:
+    terminal: true
+
+  COMPLETED:
+    terminal: true

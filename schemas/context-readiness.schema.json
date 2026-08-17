@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mas-code-flow.local/schemas/context-readiness.schema.json",
+  "title": "Context Readiness Report",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["caseId", "status", "evidenceReady", "repositoryContextReady", "projectContextReady", "blockingGaps"],
+  "properties": {
+    "caseId": { "type": "string", "minLength": 1 },
+    "status": { "enum": ["CONTEXT_READY", "CONTEXT_INCOMPLETE"] },
+    "evidenceReady": { "type": "boolean" },
+    "repositoryContextReady": { "type": "boolean" },
+    "projectContextReady": { "type": "boolean" },
+    "repositoryCoverage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["reviewedAreas", "unreviewedAreas", "knownGaps", "confidence"],
+      "properties": {
+        "reviewedAreas": { "type": "array", "items": { "type": "string" } },
+        "unreviewedAreas": { "type": "array", "items": { "type": "string" } },
+        "knownGaps": { "type": "array", "items": { "type": "string" } },
+        "confidence": { "type": "number", "minimum": 0, "maximum": 1 }
+      }
+    },
+    "documentConflicts": { "type": "array", "items": { "type": "string" } },
+    "blockingGaps": { "type": "array", "items": { "type": "string" } },
+    "nonBlockingUnknowns": { "type": "array", "items": { "type": "string" } },
+    "approvedBy": { "type": "string", "minLength": 1 }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": { "status": { "const": "CONTEXT_READY" } },
+        "required": ["status"]
+      },
+      "then": {
+        "properties": {
+          "evidenceReady": { "const": true },
+          "repositoryContextReady": { "const": true },
+          "projectContextReady": { "const": true },
+          "blockingGaps": { "maxItems": 0 }
+        },
+        "required": ["repositoryCoverage"]
+      }
+    }
+  ]
+}
+

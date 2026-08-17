@@ -1,0 +1,100 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mas-code-flow.local/schemas/case.schema.json",
+  "title": "Maintenance Case",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["caseId", "title", "requestType", "state", "expectedBehavior", "actualBehavior", "evidence"],
+  "properties": {
+    "caseId": { "type": "string", "minLength": 1 },
+    "title": { "type": "string", "minLength": 1 },
+    "requestType": {
+      "enum": ["BUG", "CHANGE_REQUEST", "REFACTORING", "TECHNICAL_DEBT", "UNKNOWN"]
+    },
+    "state": {
+      "enum": [
+        "RECEIVED", "EVIDENCE_COLLECTING", "EVIDENCE_BLOCKED", "EVIDENCE_READY",
+        "CONTEXT_COLLECTING", "CONTEXT_BLOCKED", "CONTEXT_READY",
+        "ANALYZING", "DELIBERATING", "SOLUTION_OPTIONS_READY", "PHASE_REVIEWED",
+        "AWAITING_HUMAN_APPROVAL", "REJECTED", "DEFERRED", "APPROVED",
+        "IMPLEMENTING", "SCOPE_CHANGE_REQUESTED", "VERIFYING", "VERIFICATION_FAILED",
+        "VERIFIED", "DOCUMENTING", "COMPLETED"
+      ]
+    },
+    "expectedBehavior": { "type": "string", "minLength": 1 },
+    "actualBehavior": { "type": "string", "minLength": 1 },
+    "environment": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string" },
+        "version": { "type": "string" },
+        "observedAt": { "type": "string", "format": "date-time" }
+      }
+    },
+    "reproductionStatus": {
+      "enum": ["REPRODUCIBLE", "INTERMITTENT", "NOT_REPRODUCIBLE", "NOT_TESTED"]
+    },
+    "evidence": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/evidence" }
+    },
+    "statements": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/statement" }
+    },
+    "openQuestions": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 }
+    }
+  },
+  "$defs": {
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["evidenceId", "type", "source", "observation"],
+      "properties": {
+        "evidenceId": { "type": "string", "minLength": 1 },
+        "type": {
+          "enum": ["LOG", "REQUEST_RESPONSE", "SCREENSHOT", "VIDEO", "SOURCE_CODE", "DOCUMENT", "TEST_RESULT", "OTHER"]
+        },
+        "source": { "type": "string", "minLength": 1 },
+        "observation": { "type": "string", "minLength": 1 },
+        "location": { "type": "string" },
+        "capturedAt": { "type": "string", "format": "date-time" },
+        "reliability": { "enum": ["HIGH", "MEDIUM", "LOW"] }
+      }
+    },
+    "statement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["statementId", "statementType", "text", "authorRole", "evidenceRefs"],
+      "properties": {
+        "statementId": { "type": "string", "minLength": 1 },
+        "statementType": {
+          "enum": ["FACT", "INFERENCE", "ASSUMPTION", "OPEN_QUESTION", "DISAGREEMENT", "DECISION"]
+        },
+        "text": { "type": "string", "minLength": 1 },
+        "authorRole": { "type": "string", "minLength": 1 },
+        "evidenceRefs": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "uniqueItems": true
+        },
+        "confidence": { "type": "number", "minimum": 0, "maximum": 1 },
+        "requiresHumanConfirmation": { "type": "boolean", "default": false }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": { "statementType": { "enum": ["FACT", "INFERENCE"] } },
+            "required": ["statementType"]
+          },
+          "then": {
+            "properties": { "evidenceRefs": { "minItems": 1 } }
+          }
+        }
+      ]
+    }
+  }
+}

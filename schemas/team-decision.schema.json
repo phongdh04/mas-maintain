@@ -1,0 +1,97 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mas-code-flow.local/schemas/team-decision.schema.json",
+  "title": "Team Decision Package",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "caseId", "evidenceSummary", "businessImpact", "technicalAssessment",
+    "options", "recommendedOptionId", "phaseReview", "approval"
+  ],
+  "properties": {
+    "caseId": { "type": "string", "minLength": 1 },
+    "evidenceSummary": { "type": "string", "minLength": 1 },
+    "businessImpact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["severity", "summary"],
+      "properties": {
+        "severity": { "enum": ["CRITICAL", "HIGH", "MEDIUM", "LOW", "UNKNOWN"] },
+        "summary": { "type": "string", "minLength": 1 },
+        "workaround": { "type": ["string", "null"] },
+        "customerConfirmationRequired": { "type": "boolean" }
+      }
+    },
+    "technicalAssessment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["rootCauseStatus", "summary", "affectedAreas"],
+      "properties": {
+        "rootCauseStatus": { "enum": ["CONFIRMED", "PROBABLE", "UNKNOWN"] },
+        "summary": { "type": "string", "minLength": 1 },
+        "affectedAreas": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "uniqueItems": true
+        }
+      }
+    },
+    "options": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/solutionOption" }
+    },
+    "recommendedOptionId": { "type": "string", "minLength": 1 },
+    "unresolvedDisagreements": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "phaseReview": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["decision", "reason"],
+      "properties": {
+        "decision": {
+          "enum": [
+            "ACCEPT_CURRENT_PHASE", "ACCEPT_WITH_SCOPE_REDUCTION",
+            "SPLIT_INTO_MULTIPLE_PHASES", "DEFER_TO_LATER_PHASE",
+            "REJECT", "NEED_HUMAN_DECISION"
+          ]
+        },
+        "reason": { "type": "string", "minLength": 1 },
+        "currentPhaseScope": { "type": "array", "items": { "type": "string" } },
+        "deferredScope": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "approval": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status"],
+      "properties": {
+        "status": { "enum": ["PENDING", "APPROVED", "REJECTED", "DEFERRED"] },
+        "approvedBy": { "type": ["string", "null"] },
+        "approvedAt": { "type": ["string", "null"], "format": "date-time" },
+        "conditions": { "type": "array", "items": { "type": "string" } }
+      }
+    }
+  },
+  "$defs": {
+    "solutionOption": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["optionId", "type", "summary", "businessEffect", "technicalScope", "risks", "phaseAlignment"],
+      "properties": {
+        "optionId": { "type": "string", "minLength": 1 },
+        "type": { "enum": ["NO_CODE_CHANGE", "MINIMAL_FIX", "IDEAL_FIX", "SPLIT_FIX", "DEFER"] },
+        "summary": { "type": "string", "minLength": 1 },
+        "businessEffect": { "type": "string", "minLength": 1 },
+        "technicalScope": { "type": "array", "items": { "type": "string" } },
+        "excludedScope": { "type": "array", "items": { "type": "string" } },
+        "risks": { "type": "array", "items": { "type": "string" } },
+        "rollbackPlan": { "type": ["string", "null"] },
+        "phaseAlignment": { "enum": ["HIGH", "MEDIUM", "LOW"] }
+      }
+    }
+  }
+}
+

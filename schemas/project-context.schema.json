@@ -1,0 +1,92 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mas-code-flow.local/schemas/project-context.schema.json",
+  "title": "Project Context Package",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["caseId", "issueContext", "sources", "businessRules", "phaseContext", "conflicts", "unknowns"],
+  "properties": {
+    "caseId": { "type": "string", "minLength": 1 },
+    "issueContext": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["problemStatement", "expectedBehavior", "acceptanceCriteria"],
+      "properties": {
+        "issueId": { "type": ["string", "null"] },
+        "problemStatement": { "type": "string", "minLength": 1 },
+        "expectedBehavior": { "type": "string", "minLength": 1 },
+        "acceptanceCriteria": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "sources": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/source" }
+    },
+    "businessRules": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["statement", "sourceRef", "status"],
+        "properties": {
+          "statement": { "type": "string", "minLength": 1 },
+          "sourceRef": { "type": "string", "minLength": 1 },
+          "status": { "enum": ["CONFIRMED", "ASSUMED", "CONFLICTING", "OUTDATED", "UNKNOWN"] }
+        }
+      }
+    },
+    "previousDecisions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["decision", "sourceRef", "applicability"],
+        "properties": {
+          "decision": { "type": "string", "minLength": 1 },
+          "sourceRef": { "type": "string", "minLength": 1 },
+          "applicability": { "enum": ["APPLICABLE", "NOT_APPLICABLE", "UNKNOWN"] }
+        }
+      }
+    },
+    "phaseContext": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["includedScope", "excludedScope", "constraints"],
+      "properties": {
+        "currentPhase": { "type": ["string", "null"] },
+        "includedScope": { "type": "array", "items": { "type": "string" } },
+        "excludedScope": { "type": "array", "items": { "type": "string" } },
+        "constraints": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "conflicts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["sourceRefs", "description"],
+        "properties": {
+          "sourceRefs": { "type": "array", "minItems": 2, "items": { "type": "string" } },
+          "description": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "unknowns": { "type": "array", "items": { "type": "string" } }
+  },
+  "$defs": {
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sourceId", "type", "location"],
+      "properties": {
+        "sourceId": { "type": "string", "minLength": 1 },
+        "type": { "enum": ["ISSUE", "REQUIREMENT", "SOLUTION", "ADR", "API_SPEC", "DB_SPEC", "TEST_SPEC", "RELEASE_PLAN", "MEETING_NOTE", "PULL_REQUEST", "OTHER"] },
+        "location": { "type": "string", "minLength": 1 },
+        "version": { "type": ["string", "null"] },
+        "section": { "type": ["string", "null"] },
+        "lastUpdatedAt": { "type": ["string", "null"], "format": "date-time" }
+      }
+    }
+  }
+}
+
